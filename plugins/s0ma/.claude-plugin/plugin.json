@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "author": {
+    "name": "kn0wthyself",
+    "url": "https://kn0wthyself.ai"
+  },
+  "description": "Gives Claude a living model of what your project is made of - what each part is for, what it depends on, and why - so answers about your software come from the software itself.",
+  "homepage": "https://kn0wthyself.ai",
+  "keywords": [
+    "s0ma",
+    "self-knowledge",
+    "self-model",
+    "architecture",
+    "documentation",
+    "python"
+  ],
+  "license": "Apache-2.0",
+  "name": "s0ma",
+  "network": {
+    "hosts": [
+      "*.githubusercontent.com",
+      "account.kn0wthyself.ai",
+      "astral.sh",
+      "files.pythonhosted.org",
+      "github.com",
+      "localhost",
+      "pypi.org",
+      "releases.astral.sh",
+      "studi0.localhost"
+    ]
+  },
+  "repository": "https://github.com/kn0w-thyself/claude-plugins",
+  "version": "0.23.1"
+}

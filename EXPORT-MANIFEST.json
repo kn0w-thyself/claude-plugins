@@ -1,0 +1,178 @@
+{
+  "files": [
+    {
+      "mode": "0644",
+      "path": ".claude-plugin/marketplace.json",
+      "sha256": "4d1d7c32d768e563e3d23e0cb3373efd28c880cb8003525e2e1db4764ebaf8f3"
+    },
+    {
+      "mode": "0644",
+      "path": "LICENSE",
+      "sha256": "d3ee8f901b175d4598144d3c7d4cb7b85ae746e60626c607af350bb31a8dc590"
+    },
+    {
+      "mode": "0644",
+      "path": "PRIVACY.md",
+      "sha256": "34fbc14887ebfb13e77b3385bdef1a8c429a5cbf1906a29abaf6090c8605d43a"
+    },
+    {
+      "mode": "0644",
+      "path": "README.md",
+      "sha256": "8bcb47fa14f687e2008bbeb2dc9d3cdb095034e61b2cb36d809da067f96c983d"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/.claude-plugin/plugin.json",
+      "sha256": "710139cd621d42279c189ccae4a4a567243286217049b177b247fcff1497f30b"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/.mcp.json",
+      "sha256": "8fba2591bc0b3b1965e7b1a2d81e373b6f94ba7d7cb42f18fc815f8704c41d46"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/LICENSE",
+      "sha256": "d3ee8f901b175d4598144d3c7d4cb7b85ae746e60626c607af350bb31a8dc590"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/README.md",
+      "sha256": "59d9ae5142d7328e3b9bc8241f3f0a222f70b692183dce03711eb2bdab16d376"
+    },
+    {
+      "mode": "0755",
+      "path": "plugins/s0ma/bin/s0ma",
+      "sha256": "b46a6aa16a2fb749c234d3321ddf63320a54e32dc3366580ad207e7e53d20ff9"
+    },
+    {
+      "mode": "0755",
+      "path": "plugins/s0ma/bin/s0ma-launch",
+      "sha256": "841ad8fd861784bd2acf5d8ee05475bad7405921395640c70a0ac19a92770f15"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/bin/s0ma-launch.cmd",
+      "sha256": "ce7829041f6400cd221f89069e91cd3f60b1c57f9ff31ee9b9f64ad94ffea005"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/bin/s0ma.cmd",
+      "sha256": "7db404596be416b8db4ab59fe11eb2e82d16c276b8a08cec668acc199e31b7e1"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/hooks/edit-guard.sh",
+      "sha256": "d80ddfaff099863844004c22be657cfeb13acadb4b1a4450c95f864396172c3e"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/hooks/hooks.json",
+      "sha256": "99e5b79f2175952678dba4de67796afd8baa6de14bfb7eb6202db4e73fc4b68f"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/hooks/session-start.sh",
+      "sha256": "023d06310e88dda26b3e253225076b18dad493126554bfc0f325e0ee72573869"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/launcher/s0ma_launch.py",
+      "sha256": "087edade6db09fb453427d35819852cb9bd454ca8a0aabd825a8bc8117455d6c"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/launcher/s0ma_launch.py.lock",
+      "sha256": "ba67d1be791f28f52c13570a6d0a240e92e7903c8e9b7f4f61a833b143272874"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/scripts/not-set-up.txt",
+      "sha256": "5d678b95a01805d48ced29a0388c73f24f9589dbdae1cb91d0ae1d482768aca6"
+    },
+    {
+      "mode": "0755",
+      "path": "plugins/s0ma/scripts/s0ma-serve",
+      "sha256": "f67433a1373d13af12e1d44d0dc49d221532881c0fb9008a8d5893f455ecacf5"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/scripts/s0ma-serve.cmd",
+      "sha256": "225ae243e03c20ca68e78ead048122c8b7331d1cf14313399c1534a8149825f9"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/scripts/s0ma-stand-in.ps1",
+      "sha256": "3e59a6f5eee06cf97f42eec400b82774e6ffe79ebff6f5a564224f6361be0a09"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/build/SKILL.md",
+      "sha256": "16077c86ad22cdc8fc7ced9d2d0f3ac13b016bf7104ac8034eb4ff688dbffae2"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/doctor/SKILL.md",
+      "sha256": "383bcfb0c41e9ebbac9b792c084e96ff44d2e132532199e8476435743debea98"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/feedback/SKILL.md",
+      "sha256": "b454509204d8e9b2c94743bd4cbc49664b833f7691238c7d2c42a22b44734f69"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/new/SKILL.md",
+      "sha256": "497638772d609e930a930173bf05679841d56615ec8454708d195f002d85f729"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/off/SKILL.md",
+      "sha256": "2960bf4c902daf3976d7d60fc53d185fcb2dcb75e82826add78f1ef56f469e7e"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/on/SKILL.md",
+      "sha256": "a589eea8cc51d45e86c379caef0a7c70119b73411bf867a07aa12d5ea42e8807"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/preferences/SKILL.md",
+      "sha256": "e3887fc95315095f25ea32a799d284c5cd56cd26f1d9d1d1d00a40c9b9e1a9b3"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/retrofit/SKILL.md",
+      "sha256": "6524ea07d414b8a38bbc276be6ba84a39f3328853ceecdf9704439181a0e81e6"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/setup/SKILL.md",
+      "sha256": "96d4e0493d6ee54cad9c82937466e90bf1ccf77949721db9fa1a2aa3cdc3e577"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/start/SKILL.md",
+      "sha256": "afb6141a9d54971a0e9a0bfe7de72ad81ccbc07536a9c0be63491eaca1685347"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/studi0/SKILL.md",
+      "sha256": "f51841b4653cb4ee312b300c69c8759dd9689c01f535aa25f9b80ce375e3625d"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/uninstall/SKILL.md",
+      "sha256": "09a1ff90f8bd788c6583fc4e9b67eab606f8abab1006781e975d0db6f6592e95"
+    },
+    {
+      "mode": "0644",
+      "path": "plugins/s0ma/skills/update/SKILL.md",
+      "sha256": "825b514f721ed3f469fad4ac0284c10831a2c2650e45d90b00c6162805afa306"
+    }
+  ],
+  "note": "Built by scripts/export_claude_marketplace.py in the s0ma monorepo. Every file in this repository is listed above except this manifest, which cannot state its own hash. Nothing here is edited by hand.",
+  "plugin_version": "0.23.1",
+  "source_commit": "1f0d62ff727a2b7f63dccbc5ca87874ef4f62439",
+  "source_path": "integrations/claude"
+}
