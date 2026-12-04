@@ -91,7 +91,7 @@ PROG = "s0ma-launch"
 #: Desktop extension) that carries this file is updated. One literal, kept
 #: equal to the lockstep version by ``scripts/sync_integrations.py``, which
 #: rewrites this line at a release cut.
-LAUNCHER_VERSION = "0.23.1"
+LAUNCHER_VERSION = "0.24.0"
 
 #: The distribution the keyless route asks uv for: the umbrella, which requires
 #: each of the four parts of s0ma at exactly its own version.
@@ -134,6 +134,12 @@ ENV_TOOLCHAIN = "S0MA_TOOLCHAIN"
 ENV_CP_HOST = "S0MA_CP_HOST"
 ENV_PROJECT_DIR = "CLAUDE_PROJECT_DIR"
 ENV_PLUGIN_DATA = "CLAUDE_PLUGIN_DATA"
+#: Set by the plugin for the server it starts, in its ``.mcp.json``, and only
+#: this value counts: it is how the launcher knows the plugin started it.
+#: ``s0ma_dsl.cli.where`` reads the same name and value for the ``s0ma``
+#: command, and a test holds the two to one pair.
+PLUGIN_VARIABLE = "S0MA_PLUGIN"
+PLUGIN_VALUE = "claude"
 #: Set only by the plugin's two Windows commands, for ``finish-removal``: the
 #: folder they take as s0ma's. It must name the folder the launcher takes as
 #: s0ma's, or ``finish-removal`` says no.
@@ -376,6 +382,16 @@ class ControlPlaneError(LauncherError):
 def environ(env: Mapping[str, str] | None = None) -> Mapping[str, str]:
     """Return *env*, defaulting to the real process environment."""
     return os.environ if env is None else env
+
+
+def started_by_plugin(env: Mapping[str, str] | None = None) -> bool:
+    """Whether the s0ma plugin started this process.
+
+    True only when :data:`PLUGIN_VARIABLE` is exactly :data:`PLUGIN_VALUE`.
+    The Claude Desktop extension sets nothing, and neither does anyone who
+    runs the launcher another way.
+    """
+    return environ(env).get(PLUGIN_VARIABLE) == PLUGIN_VALUE
 
 
 def is_windows() -> bool:
@@ -1283,8 +1299,16 @@ def next_step(
     env: Mapping[str, str] | None = None,
     home: Path | None = None,
     project: Path | None = None,
+    *,
+    chat: bool = False,
 ) -> str:
-    """One sentence saying what, if anything, the person should do now."""
+    """One sentence saying what, if anything, the person should do now.
+
+    *chat* asks for the words the setup helper gives outside the plugin, as in
+    the chat of Claude Desktop: there is no plugin skill to run there and no
+    ``s0ma-launch`` command, so those words name neither, and Claude is the
+    one asked to install.
+    """
     values = environ(env)
     base = s0ma_home(values) if home is None else home
     where = project_dir(values) if project is None else project
@@ -1292,7 +1316,8 @@ def next_step(
     if resolution.found:
         key, _ = license_key(values, base)
         if (
-            key is None
+            not chat
+            and key is None
             and resolution.kind == KIND_MANAGED
             and resolution.version is not None
             and is_newer(LAUNCHER_VERSION, resolution.version)
@@ -1312,10 +1337,17 @@ def next_step(
     if pin.present and pin.version is None:
         return f"Fix or delete {fwd(where / PIN_FILENAME)}, then try again."
     if pin.version is not None:
+        if chat:
+            return (
+                f"Ask Claude to install s0ma {pin.version}, the version this "
+                "project asks for."
+            )
         return (
             f"Run `{PROG} install --version {pin.version}` to get the version this "
             "project asks for."
         )
+    if chat:
+        return "Ask Claude to install s0ma."
     return f"Run {START_SKILL} in Claude, or `{PROG} install` in a terminal."
 
 
@@ -1328,8 +1360,13 @@ def status_report(
     env: Mapping[str, str] | None = None,
     home: Path | None = None,
     project: Path | None = None,
+    *,
+    chat: bool = False,
 ) -> dict[str, Any]:
-    """Gather everything ``status`` knows. Never touches the network."""
+    """Gather everything ``status`` knows. Never touches the network.
+
+    *chat* is :func:`next_step`'s, for the setup helper outside the plugin.
+    """
     values = environ(env)
     base = s0ma_home(values) if home is None else home
     where = project_dir(values) if project is None else project
@@ -1370,7 +1407,7 @@ def status_report(
         "pending": state.get("pending"),
         "last_check": state.get("last_check"),
         "last_error": state.get("last_error"),
-        "next_step": next_step(resolution, values, base, where),
+        "next_step": next_step(resolution, values, base, where, chat=chat),
         "removal_pending": removal_pending(base),
     }
     if key:
@@ -1390,8 +1427,13 @@ def status_report(
     return report
 
 
-def status_lines(report: Mapping[str, Any]) -> list[str]:
-    """Render *report* as at most twelve lines for a person to read."""
+def status_lines(report: Mapping[str, Any], *, chat: bool = False) -> list[str]:
+    """Render *report* as at most twelve lines for a person to read.
+
+    *chat* is :func:`next_step`'s: the updates line then leaves out the
+    ``s0ma-launch`` command, which the setup helper outside the plugin cannot
+    offer.
+    """
     resolved = report["resolved"]
     if resolved["path"]:
         runs = f"{resolved['named']}, from {resolved['path']}"
@@ -1427,10 +1469,9 @@ def status_lines(report: Mapping[str, Any]) -> list[str]:
     if keyless:
         # With no key nothing is fetched on its own, under any setting: the
         # person is told, and a person's `update` installs it.
-        told = (
-            f"you are told when the plugin brings a newer s0ma, and `{PROG} "
-            "update` installs it"
-        )
+        told = "you are told when the plugin brings a newer s0ma"
+        if not chat:
+            told += f", and `{PROG} update` installs it"
         updates = {
             "auto": "automatic notice - " + told,
             "notify": told,
@@ -1646,7 +1687,7 @@ def _serve_without_toolchain(resolution: Resolution) -> int:
     with :data:`EXIT_OK` when the host closes the conversation.
     """
     say(resolution.reason)
-    say(next_step(resolution))
+    say(next_step(resolution, chat=not started_by_plugin()))
     return serve_stub(
         sys.stdin,
         sys.stdout,
@@ -1736,6 +1777,16 @@ STUB_HANDOVER_REQUEST_ID = "s0ma-launch-handover"
 #: handshake happened with the stub, so the stub declares these too - empty
 #: until the hand-over, and announced as changed after it.
 STUB_HANDED_OVER_LISTS = ("prompts", "resources")
+
+#: How the stub ends what it tells Claude outside the plugin, in place of the
+#: plugin's start skill, which only the plugin brings. The Desktop extension
+#: and the plugin are two ways in, and the person may be in the wrong one.
+STUB_PLUGIN_WORDS = (
+    "In Claude Code and in the Code mode of the Claude Desktop app, s0ma works "
+    "through its plugin, which brings its commands and a guided start. If the "
+    "person is there, tell them to add the s0ma plugin and start a new session. "
+    "Do not register the server by hand."
+)
 
 #: What the person does when s0ma's tools could not come to this session.
 STUB_RESTART_WORDS = (
@@ -1860,6 +1911,15 @@ class StubContext:
     state: StubState = field(default_factory=StubState)
 
 
+def stub_in_chat(context: StubContext) -> bool:
+    """Whether this stub runs outside the plugin, as in Claude Desktop's chat.
+
+    Its words then name no plugin skill and no ``s0ma-launch`` command, since
+    neither is there (the *chat* of :func:`next_step`).
+    """
+    return not started_by_plugin(context.env)
+
+
 def _quote(text: str, limit: int = _QUOTE_LIMIT) -> str:
     """Shorten something the client said before quoting it back at them."""
     if len(text) <= limit:
@@ -1879,7 +1939,9 @@ def negotiate_protocol_version(requested: object) -> str:
     return STUB_LATEST_PROTOCOL_VERSION
 
 
-def stub_instructions(resolution: Resolution) -> str:
+def stub_instructions(
+    resolution: Resolution, env: Mapping[str, str] | None = None
+) -> str:
     """What Claude reads before anything else in the session.
 
     Tool search is on by default in Claude Code, so the tools themselves are not
@@ -1887,20 +1949,30 @@ def stub_instructions(resolution: Resolution) -> str:
     10). It therefore has to carry the whole situation on its own: what is
     missing, in the launcher's own words, that installing needs the person's
     yes, which tool does it, and what happens after.
+
+    Under the plugin it ends with the plugin's start skill. Anywhere else, the
+    chat of Claude Desktop above all, no skill exists, so it ends instead with
+    where the plugin is needed (:data:`STUB_PLUGIN_WORDS`). *env* is read for
+    which of the two this is (:func:`started_by_plugin`).
     """
     reason = resolution.reason.strip()
     if reason.endswith("."):
         reason = reason[:-1]
-    return (
+    situation = (
         f"{reason}, so none of s0ma's own tools are available in this session "
         "yet. When the person wants s0ma, ask them whether to install it, and on "
         f"a yes call {STUB_INSTALL_TOOL_NAME}: it goes "
         "into s0ma's own folder in their home directory, nothing in their "
         "projects changes, and it can take a minute or two. s0ma's own tools "
         "then appear in this session; if they do not, starting a new session "
-        f"brings them. Where skills are available, the {START_SKILL} skill does "
-        "the same install and carries on to build something."
+        "brings them."
     )
+    if started_by_plugin(env):
+        return (
+            f"{situation} Where skills are available, the {START_SKILL} skill does "
+            "the same install and carries on to build something."
+        )
+    return f"{situation} {STUB_PLUGIN_WORDS}"
 
 
 def stub_server_info() -> dict[str, Any]:
@@ -2107,6 +2179,7 @@ def stub_status_text(
     *,
     install_lead: str | None = None,
     handed_over: bool = False,
+    chat: bool = False,
 ) -> str:
     """The status tool's answer: the same facts ``status`` prints, plus what now.
 
@@ -2114,7 +2187,8 @@ def stub_status_text(
     the middle of a session and then asks again is told that s0ma has arrived.
     *install_lead* is what an install started from this session has to say,
     and goes first; *handed_over* is whether s0ma's own tools have come to this
-    session.
+    session; *chat* is :func:`status_lines`'s, and the report should have been
+    taken with the same.
     """
     if handed_over:
         lead = stub_installed_text(str(report["resolved"]["named"]), True)
@@ -2130,7 +2204,7 @@ def stub_status_text(
             f"{STUB_INSTALL_TOOL_NAME} installs s0ma here once the person says yes."
         )
     parts = [install_lead, ""] if install_lead else []
-    return "\n".join([*parts, lead, "", *status_lines(report)])
+    return "\n".join([*parts, lead, "", *status_lines(report, chat=chat)])
 
 
 def stub_text_result(text: str, *, is_error: bool = False) -> dict[str, Any]:
@@ -2162,9 +2236,14 @@ def jsonrpc_notification(method: str) -> dict[str, Any]:
 
 
 def stub_initialize_result(
-    params: Mapping[str, Any], resolution: Resolution
+    params: Mapping[str, Any],
+    resolution: Resolution,
+    env: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Answer ``initialize``: the agreed version, what we offer, and who we are."""
+    """Answer ``initialize``: the agreed version, what we offer, and who we are.
+
+    *env* is :func:`stub_instructions`'s.
+    """
     # Tools, and the lists the real server also offers, each with listChanged:
     # once s0ma is installed the stub hands this session to the real server
     # and says that every list has changed, and a host only listens for that
@@ -2178,7 +2257,7 @@ def stub_initialize_result(
         "protocolVersion": negotiate_protocol_version(params.get("protocolVersion")),
         "capabilities": capabilities,
         "serverInfo": stub_server_info(),
-        "instructions": stub_instructions(resolution),
+        "instructions": stub_instructions(resolution, env),
     }
 
 
@@ -2271,7 +2350,9 @@ def stub_install_result(context: StubContext) -> dict[str, Any]:
         text = stub_installed_text(version_words(now), handed_over, already=True)
         return stub_text_result(_with_introduction(text, context) if handed_over else text)
     if _installing_cannot_help(context, now):
-        after = next_step(now, context.env, context.home, context.project)
+        after = next_step(
+            now, context.env, context.home, context.project, chat=stub_in_chat(context)
+        )
         return stub_text_result(stub_cannot_help_text(now, after), is_error=True)
     attempt = stub_start_install(context)
     attempt.done.wait(STUB_INSTALL_WAIT_SECONDS)
@@ -2287,7 +2368,13 @@ def stub_install_result(context: StubContext) -> dict[str, Any]:
         return stub_text_result(_with_introduction(text, context))
     after_install = resolve_toolchain(context.env, context.home, context.project)
     if toolchain_program(after_install, MCP_PROGRAM) is None:
-        after = next_step(after_install, context.env, context.home, context.project)
+        after = next_step(
+            after_install,
+            context.env,
+            context.home,
+            context.project,
+            chat=stub_in_chat(context),
+        )
         return stub_text_result(
             stub_not_used_here_text(attempt.version, after_install, after)
         )
@@ -2304,12 +2391,15 @@ def stub_status_result(context: StubContext) -> dict[str, Any]:
     with context.state.lock:
         attempt = context.state.install
     lead = stub_install_lead(attempt)
-    report = status_report(context.env, context.home, context.project)
+    chat = stub_in_chat(context)
+    report = status_report(context.env, context.home, context.project, chat=chat)
     finished = attempt is not None and not attempt.running and attempt.version is not None
     handed_over = False
     if finished or report["resolved"]["path"]:
         handed_over = stub_hand_over(context)
-    text = stub_status_text(report, install_lead=lead, handed_over=handed_over)
+    text = stub_status_text(
+        report, install_lead=lead, handed_over=handed_over, chat=chat
+    )
     if handed_over:
         text = _with_introduction(text, context, always=True)
     return stub_text_result(text)
@@ -2337,17 +2427,20 @@ def stub_call_tool(
         return jsonrpc_result(message_id, stub_status_result(context))
     if name == STUB_INSTALL_TOOL_NAME:
         return jsonrpc_result(message_id, stub_install_result(context))
+    missing = (
+        f"There is no tool called `{_quote(name)}` in this session. s0ma is "
+        "not installed yet, so the only tools here are "
+        f"{STUB_INSTALL_TOOL_NAME}, which installs it once the person says "
+        f"yes, and {STUB_TOOL_NAME}, which reports on it. Once s0ma is "
+        "installed its own tools appear in this session, or else in a new "
+        "one."
+    )
+    if stub_in_chat(context):
+        ending = STUB_PLUGIN_WORDS
+    else:
+        ending = f"Where skills are available, {START_SKILL} installs it too."
     return jsonrpc_result(
-        message_id,
-        stub_text_result(
-            f"There is no tool called `{_quote(name)}` in this session. s0ma is "
-            "not installed yet, so the only tools here are "
-            f"{STUB_INSTALL_TOOL_NAME}, which installs it once the person says "
-            f"yes, and {STUB_TOOL_NAME}, which reports on it. Once s0ma is "
-            "installed its own tools appear in this session, or else in a new "
-            f"one. Where skills are available, {START_SKILL} installs it too.",
-            is_error=True,
-        ),
+        message_id, stub_text_result(f"{missing} {ending}", is_error=True)
     )
 
 
@@ -2405,7 +2498,7 @@ def stub_answer(message: object, context: StubContext) -> dict[str, Any] | None:
         )
 
     if method == "initialize":
-        result = stub_initialize_result(params, context.resolution)
+        result = stub_initialize_result(params, context.resolution, context.env)
         # Kept for the hand-over, which opens the real server's session with
         # the host's own words and must agree on the same protocol revision.
         with context.state.lock:
@@ -7364,11 +7457,13 @@ HINT_MAX_CHARS = 600
 
 #: The front door: the skill that sets s0ma up and goes on to build something.
 #: Everything that says s0ma is not set up names it, and only from here: the
-#: "tools missing" lines below, the stub server's instructions and status text,
-#: and ``status``'s next step. The plugin's one message for when uv cannot run
-#: this file at all, ``scripts/not-set-up.txt``, names it too, and a test holds
-#: the two to the same name. ``/s0ma:setup`` stays the skill for repairing an
-#: install, and the texts that say so name it themselves.
+#: "tools missing" lines below, the stub server's instructions and status text
+#: when the plugin started it, and ``status``'s next step. Outside the plugin
+#: the stub names no skill, since none is there. The plugin's one message for
+#: when uv cannot run this file at all, ``scripts/not-set-up.txt``, names it
+#: too, and a test holds the two to the same name. ``/s0ma:setup`` stays the
+#: skill for repairing an install, and the texts that say so name it
+#: themselves.
 START_SKILL = "/s0ma:start"
 
 #: Cases 1 and 2 - there is nothing here to run, so the tools are not there.
@@ -7474,14 +7569,33 @@ NOTE_IN_PROJECT = (
     "`s0ma check` after an edit."
 )
 NOTE_DOORS = (
-    f"{START_SKILL} begins something new with s0ma, and the {BUILD_SKILL} "
-    "skill is how to work in a s0ma project."
+    f"{START_SKILL} begins something new, and {BUILD_SKILL} is how to work in a "
+    "s0ma project."
+)
+#: Said beside the front door: the plugin brings everything s0ma needs to run,
+#: so a session never sends the person off to set it up by hand.
+NOTE_NOTHING_TO_SET_UP = (
+    "Never tell the person to register a server, activate an environment, or "
+    "change their PATH."
+)
+NOTE_TEACH = f"If they ask what s0ma is or how to use it, use {START_SKILL}."
+NOTE_COMES_WITH = (
+    "The `s0ma` command and the s0ma server already come with this plugin. "
+    + NOTE_NOTHING_TO_SET_UP
+    + " "
+    + NOTE_TEACH
 )
 NOTE_CHANGES = (
     "Any of this changes when the person says so: the "
     f"{PREFERENCES_SKILL} skill sets these preferences, {OFF_SKILL} turns s0ma "
     f"off in this project, and {ON_SKILL} turns it back on."
 )
+
+#: Cases 1 and 2 add the same two sentences for the model alone; the person's
+#: line does not carry them. They go in the hint's note, so they never push the
+#: person's line past :data:`HINT_MAX_CHARS`, and they stay when that line is
+#: too long to print.
+NOTE_TOOLS_MISSING = NOTE_NOTHING_TO_SET_UP + " " + NOTE_TEACH
 
 
 @dataclass(frozen=True)
@@ -7492,7 +7606,8 @@ class Hint:
     and it is ``None`` when the person has nothing to hear. *context* is for the
     model, and is filled in when s0ma's tools are missing - knowing that saves
     the model from offering work it cannot do - or when s0ma is off here.
-    *note* is the standing note for the model, added beside the rest.
+    *note* is for the model too, added beside the rest: the standing note, or,
+    when s0ma's tools are missing, :data:`NOTE_TOOLS_MISSING`.
     """
 
     message: str | None
@@ -7552,7 +7667,8 @@ def standing_note(prefs: Preferences) -> str:
     Plain ASCII sentences, within :data:`NOTE_MAX_CHARS`: what s0ma is for,
     whether this folder is a s0ma project, how the person wants s0ma and studi0
     used, how to work in a s0ma project, which skill begins something new and
-    which one works in a project, and how any of it changes.
+    which one works in a project, that the plugin brings everything s0ma needs
+    and which skill answers what s0ma is, and how any of it changes.
     """
     in_project = prefs.s0ma_root is not None
     if prefs.use == "always":
@@ -7574,6 +7690,7 @@ def standing_note(prefs: Preferences) -> str:
     if in_project:
         parts.append(NOTE_IN_PROJECT)
     parts.append(NOTE_DOORS)
+    parts.append(NOTE_COMES_WITH)
     parts.append(NOTE_CHANGES)
     return " ".join(parts)
 
@@ -7586,16 +7703,21 @@ def tools_missing_hint(reason: str) -> Hint:
     somebody named in ``S0MA_TOOLCHAIN``. When saying why would push the line
     past what a person will read, the why is what goes: the symptom and the fix
     are what matter, and ``s0ma-launch status`` prints the whole story anyway.
+
+    The model is also given :data:`NOTE_TOOLS_MISSING` as the hint's note,
+    which the length guard does not count.
     """
     full = Hint(
         message=f"{HINT_TOOLS_MISSING} {reason} {HINT_START_ACTION}",
         context=f"{HINT_TOOLS_MISSING} {reason} {HINT_START_SKILL}",
+        note=NOTE_TOOLS_MISSING,
     )
     if hint_fits(full):
         return full
     return Hint(
         message=f"{HINT_TOOLS_MISSING} {HINT_START_ACTION}",
         context=f"{HINT_TOOLS_MISSING} {HINT_START_SKILL}",
+        note=NOTE_TOOLS_MISSING,
     )
 
 

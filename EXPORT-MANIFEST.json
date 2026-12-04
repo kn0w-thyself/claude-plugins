@@ -23,12 +23,12 @@
     {
       "mode": "0644",
       "path": "plugins/s0ma/.claude-plugin/plugin.json",
-      "sha256": "710139cd621d42279c189ccae4a4a567243286217049b177b247fcff1497f30b"
+      "sha256": "b94b4a974832fb3b79b4e4851535074a1d88f62c80147bc575fc383e89656929"
     },
     {
       "mode": "0644",
       "path": "plugins/s0ma/.mcp.json",
-      "sha256": "8fba2591bc0b3b1965e7b1a2d81e373b6f94ba7d7cb42f18fc815f8704c41d46"
+      "sha256": "3a31c0f5d48b10a1ee1a1c7cf7b983eb23a1b724a661b9eed1939e6c0391ed39"
     },
     {
       "mode": "0644",
@@ -43,7 +43,7 @@
     {
       "mode": "0755",
       "path": "plugins/s0ma/bin/s0ma",
-      "sha256": "b46a6aa16a2fb749c234d3321ddf63320a54e32dc3366580ad207e7e53d20ff9"
+      "sha256": "9fce34ec180f530ace5acac72fdef243d477f1e4d7f9a2ff2f5d9fda717a0191"
     },
     {
       "mode": "0755",
@@ -58,7 +58,7 @@
     {
       "mode": "0644",
       "path": "plugins/s0ma/bin/s0ma.cmd",
-      "sha256": "7db404596be416b8db4ab59fe11eb2e82d16c276b8a08cec668acc199e31b7e1"
+      "sha256": "8794e1ed78065b3c08805fa36f6107faad87f628878d097f3b501f9ada4ad627"
     },
     {
       "mode": "0644",
@@ -78,7 +78,7 @@
     {
       "mode": "0644",
       "path": "plugins/s0ma/launcher/s0ma_launch.py",
-      "sha256": "087edade6db09fb453427d35819852cb9bd454ca8a0aabd825a8bc8117455d6c"
+      "sha256": "e1434c95e01ea103257f3c0062cf4ecc117842a6bb03082a1f66b1aa86575222"
     },
     {
       "mode": "0644",
@@ -113,7 +113,7 @@
     {
       "mode": "0644",
       "path": "plugins/s0ma/skills/doctor/SKILL.md",
-      "sha256": "383bcfb0c41e9ebbac9b792c084e96ff44d2e132532199e8476435743debea98"
+      "sha256": "a3c2ecc044d10b8471a4a593a861f640aad8b71d88fd5bedb4ae60047247b08c"
     },
     {
       "mode": "0644",
@@ -123,7 +123,7 @@
     {
       "mode": "0644",
       "path": "plugins/s0ma/skills/new/SKILL.md",
-      "sha256": "497638772d609e930a930173bf05679841d56615ec8454708d195f002d85f729"
+      "sha256": "cd5e420fc35b486121bde680d8a7ac1738d94b44ee0aabe744dbde6e7f2e23f5"
     },
     {
       "mode": "0644",
@@ -148,12 +148,12 @@
     {
       "mode": "0644",
       "path": "plugins/s0ma/skills/setup/SKILL.md",
-      "sha256": "96d4e0493d6ee54cad9c82937466e90bf1ccf77949721db9fa1a2aa3cdc3e577"
+      "sha256": "855d5cf9d2d8142b30e3bb43a714a57e1dd41b226c05c1b0eb196810ba82d391"
     },
     {
       "mode": "0644",
       "path": "plugins/s0ma/skills/start/SKILL.md",
-      "sha256": "afb6141a9d54971a0e9a0bfe7de72ad81ccbc07536a9c0be63491eaca1685347"
+      "sha256": "f288d58d7c7e6f67733d50d2496098b9f80a59c903111bb4ca5cbe5e28e69c05"
     },
     {
       "mode": "0644",
@@ -172,7 +172,7 @@
     }
   ],
   "note": "Built by scripts/export_claude_marketplace.py in the s0ma monorepo. Every file in this repository is listed above except this manifest, which cannot state its own hash. Nothing here is edited by hand.",
-  "plugin_version": "0.23.1",
-  "source_commit": "1f0d62ff727a2b7f63dccbc5ca87874ef4f62439",
+  "plugin_version": "0.24.0",
+  "source_commit": "901f6620d6444b291a98cd3a5d9e1da9f75c2672",
   "source_path": "integrations/claude"
 }
